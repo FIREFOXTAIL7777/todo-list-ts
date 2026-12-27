@@ -1,0 +1,30 @@
+@import 'tailwindcss';
+
+@utility paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.04' numOctaves='5' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='white' surfaceScale='2'%3E%3CfeDistantLight azimuth='45' elevation='60'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+  background-blend-mode: multiply;
+}
+
+@utility paper-yellow {
+  @apply paper-grain bg-[#fdf1a9] shadow-md;
+}
+
+@utility paper-white {
+  @apply paper-grain bg-[#fafaf7] shadow-md;
+}
+
+@utility paper-kraft {
+  @apply paper-grain bg-[#c8a97e] shadow-md;
+}
+
+@utility transition-fade {
+  transition-property: all;
+  transition-duration: 1000ms;
+  transition-timing-function: ease-in-out;
+}
+
+@utility transition-spin-smooth {
+  transition-property: transform, translate, scale, rotate;
+  transition-duration: 500ms;
+  transition-timing-function: ease-in-out;
+}
