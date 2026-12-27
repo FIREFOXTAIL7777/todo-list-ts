@@ -1,20 +1,21 @@
 import { GripVertical, Trash } from 'lucide-react';
 import {
   AnimatePresence,
+  motion,
   Reorder,
   useDragControls,
-  motion,
   useMotionValue,
 } from 'motion/react';
 import {
   useRef,
   useState,
   type Dispatch,
-  type SetStateAction,
+  type PointerEvent,
   type RefObject,
+  type SetStateAction,
 } from 'react';
-import type { List } from '../Utils/types';
 import { createPortal } from 'react-dom';
+import type { List } from '../Utils/types';
 
 interface TodoListProps {
   todos: List[];
@@ -28,28 +29,28 @@ interface TodoItemProps {
   constraintsRef: RefObject<HTMLUListElement | null>;
 }
 
-function TodoItem({ todo, onDelete, constraintsRef }: TodoItemProps) {
-  const controls = useDragControls();
-  const [box, setBox] = useState<DOMRect | null>(null); // not null = dragging
-  const top = useMotionValue(0);
-  const start = useRef({ box: new DOMRect(), offset: 0 });
+interface TodoRowProps {
+  text: string;
+  onDelete: () => void;
+  onDragStart?: (e: PointerEvent<HTMLDivElement>) => void;
+}
 
-  const row = (
+// How one todo looks
+function TodoRow({ text, onDelete, onDragStart }: TodoRowProps) {
+  return (
     <div className="flex w-full">
       <div className="flex min-w-0 grow items-center rounded-md bg-gray-800 py-2 pr-2 font-serif text-xs text-white">
         <div
           className="cursor-grab touch-none select-none px-1"
-          onPointerDown={(e) => {
-            const rect = e.currentTarget.closest('li')!.getBoundingClientRect();
-            start.current = { box: rect, offset: e.clientY - rect.top };
-            controls.start(e);
-          }}
+          onPointerDown={onDragStart}
         >
           <GripVertical size={20} />
         </div>
-        <p className="line-clamp-2 wrap-break-word">{todo.text}</p>
+        <p className="line-clamp-2 wrap-break-word">{text}</p>
       </div>
+
       <button
+        type="button"
         onClick={onDelete}
         className="rounded-md bg-red-800 px-2 text-white"
       >
@@ -57,6 +58,21 @@ function TodoItem({ todo, onDelete, constraintsRef }: TodoItemProps) {
       </button>
     </div>
   );
+}
+
+// How one todo drags and animates
+function TodoItem({ todo, onDelete, constraintsRef }: TodoItemProps) {
+  const controls = useDragControls();
+  const top = useMotionValue(0);
+  const offset = useRef(0);
+  const startBox = useRef(new DOMRect());
+  const [dragBox, setDragBox] = useState<DOMRect | null>(null); // not null = dragging
+
+  const startDrag = (e: PointerEvent<HTMLDivElement>) => {
+    startBox.current = e.currentTarget.closest('li')!.getBoundingClientRect();
+    offset.current = e.clientY - startBox.current.top;
+    controls.start(e);
+  };
 
   return (
     <>
@@ -66,29 +82,38 @@ function TodoItem({ todo, onDelete, constraintsRef }: TodoItemProps) {
         dragControls={controls}
         dragConstraints={constraintsRef}
         dragElastic={0}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
+        initial={{ opacity: 0, height: 0 }}
+        animate={{ opacity: 1, height: 'auto' }}
+        exit={{ opacity: 0, height: 0 }}
+        transition={{ duration: 0.2 }}
+        className="overflow-hidden"
         onDragStart={() => {
-          top.set(start.current.box.top);
-          setBox(start.current.box);
+          top.set(startBox.current.top);
+          setDragBox(startBox.current);
         }}
         onDrag={(_, info) =>
-          top.set(info.point.y - window.scrollY - start.current.offset)
+          top.set(info.point.y - window.scrollY - offset.current)
         }
-        onDragEnd={() => setBox(null)}
+        onDragEnd={() => setDragBox(null)}
       >
-        <div className={box ? 'invisible' : ''}>{row}</div>
+        <div className={dragBox ? 'invisible pb-1' : 'pb-1'}>
+          <TodoRow
+            text={todo.text}
+            onDelete={onDelete}
+            onDragStart={startDrag}
+          />
+        </div>
       </Reorder.Item>
 
-      {box &&
+      {/* Floating copy, so the container can't cut it */}
+      {dragBox &&
         createPortal(
           <motion.div
             className="pointer-events-none fixed z-50 rounded-md"
-            style={{ top, left: box.left, width: box.width }}
+            style={{ top, left: dragBox.left, width: dragBox.width }}
             animate={{ scale: 1.1, boxShadow: '0 15px 30px rgba(0,0,0,0.4)' }}
           >
-            {row}
+            <TodoRow text={todo.text} onDelete={onDelete} />
           </motion.div>,
           document.body,
         )}
@@ -102,17 +127,11 @@ export function TodoList({
   handleDeleteTodos,
 }: TodoListProps) {
   const listRef = useRef<HTMLUListElement>(null);
-  if (todos.length === 0) return <h1>No current Todos</h1>;
+
   return (
     <>
-      <Reorder.Group
-        values={todos}
-        onReorder={setTodos}
-        axis="y"
-        ref={listRef}
-        className="grid space-y-1"
-      >
-        <AnimatePresence>
+      <Reorder.Group ref={listRef} axis="y" values={todos} onReorder={setTodos}>
+        <AnimatePresence initial={false}>
           {todos.map((todo) => (
             <TodoItem
               key={todo.id}
@@ -123,6 +142,16 @@ export function TodoList({
           ))}
         </AnimatePresence>
       </Reorder.Group>
+
+      {todos.length === 0 && (
+        <motion.h1
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.2 }}
+        >
+          No current Todos
+        </motion.h1>
+      )}
     </>
   );
 }

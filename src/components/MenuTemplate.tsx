@@ -40,6 +40,7 @@ export default function SimpleListMenu({ setTheme }: ThemeProp) {
   ) => {
     setSelectedIndex(index);
     setAnchorEl(null);
+    setRotated(false);
   };
 
   const handleClose = () => {
