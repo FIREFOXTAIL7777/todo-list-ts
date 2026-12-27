@@ -45,3 +45,10 @@ export function ThemeSetting({ setTheme }: ThemeProp) {
     </>
   );
 }
+
+
+{/* <Settings
+          size={36}
+          onClick={handleRotate}
+          color="black"
+          className={`self-end mr-5 transition-transform duration-400 ease-in-out ${rotated ? 'rotate-90' : 'rotate-0'} `} */}

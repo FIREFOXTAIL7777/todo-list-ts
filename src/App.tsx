@@ -2,14 +2,14 @@ import { useState, type ChangeEvent, type SubmitEvent } from 'react';
 import { usePersistedState } from './hooks/usePersistedState';
 import { TodoList } from './components/todoList';
 import { AddTodos } from './components/addTodos';
-import { ThemeSetting } from './components/themeSetting';
+import SimpleListMenu from './components/MenuTemplate';
+import type { List } from './Utils/types';
 
 export type Theme = 'paper-white' | 'paper-yellow' | 'paper-kraft';
 
 function App() {
   const [inputTask, setInputTask] = useState('');
-  const [todos, setTodos] = usePersistedState('todos', ['Welcome to todos']);
-  // const [theme, setTheme] = useState<Theme>('paper-white');
+  const [todos, setTodos] = usePersistedState('todos', [{}]);
   const [theme, setTheme] = usePersistedState<Theme>('theme', 'paper-white');
 
   const handleInputChange = (e: ChangeEvent<HTMLInputElement>): void => {
@@ -18,9 +18,13 @@ function App() {
 
   const handleInputSubmit = (e: SubmitEvent<HTMLFormElement>): void => {
     e.preventDefault();
-    const newTask = inputTask;
-    if (newTask.trim() !== '') {
-      setTodos((t) => [...t, inputTask]);
+
+    if (inputTask.trim() !== '') {
+      const newTask: List[] = [
+        { id: crypto.randomUUID(), text: inputTask.trim() },
+      ];
+
+      setTodos((prev) => [...prev, newTask]);
       setInputTask('');
     }
   };
@@ -31,35 +35,11 @@ function App() {
     setTodos(updatedTodos);
   };
 
-  const handleSortUp = (index: number): void => {
-    if (index > 0) {
-      const updatedTodo = [...todos];
-      [updatedTodo[index], updatedTodo[index - 1]] = [
-        updatedTodo[index - 1],
-        updatedTodo[index],
-      ];
-
-      setTodos(updatedTodo);
-    }
-  };
-
-  const handleSortDown = (index: number): void => {
-    if (index < todos.length - 1) {
-      const updatedTodo = [...todos];
-      [updatedTodo[index + 1], updatedTodo[index]] = [
-        updatedTodo[index],
-        updatedTodo[index + 1],
-      ];
-
-      setTodos(updatedTodo);
-    }
-  };
-
   return (
     <div
       className={`${theme} h-screen flex flex-col items-center justify-center space-y-8 text-center `}
     >
-      <ThemeSetting setTheme={setTheme} />
+      <SimpleListMenu setTheme={setTheme} />
 
       <h1 className="text-3xl text-black font-mono">
         Todo List Using React Ts
@@ -75,9 +55,8 @@ function App() {
         <div className="space-y-2 overflow-y-auto scrollbar-thumb-amber-100 scrollbar-thin scroll-smooth h-full ">
           <TodoList
             todos={todos}
-            handleSortUp={handleSortUp}
-            handleSortDown={handleSortDown}
             handleDeleteTodos={handleDeleteTodos}
+            setTodos={setTodos}
           />
         </div>
       </div>
