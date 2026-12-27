@@ -39,12 +39,12 @@ interface TodoRowProps {
 function TodoRow({ text, onDelete, onDragStart }: TodoRowProps) {
   return (
     <div className="flex w-full">
-      <div className="flex min-w-0 grow items-center rounded-md bg-gray-800 py-2 pr-2 font-serif text-xs text-white">
+      <div className="flex min-w-0 grow items-center text-start rounded-md bg-gray-800 py-2 pr-2 font-serif text-xs text-white">
         <div
-          className="cursor-grab touch-none select-none px-1"
+          className="cursor-grab touch-none select-none p-1"
           onPointerDown={onDragStart}
         >
-          <GripVertical size={20} />
+          <GripVertical size={25} />
         </div>
         <p className="line-clamp-2 wrap-break-word">{text}</p>
       </div>
@@ -52,9 +52,9 @@ function TodoRow({ text, onDelete, onDragStart }: TodoRowProps) {
       <button
         type="button"
         onClick={onDelete}
-        className="rounded-md bg-red-800 px-2 text-white"
+        className="rounded-md bg-red-800 px-3 text-white"
       >
-        <Trash size={15} />
+        <Trash size={18} />
       </button>
     </div>
   );
@@ -81,11 +81,11 @@ function TodoItem({ todo, onDelete, constraintsRef }: TodoItemProps) {
         dragListener={false}
         dragControls={controls}
         dragConstraints={constraintsRef}
-        dragElastic={0}
+        dragElastic={0.5}
         initial={{ opacity: 0, height: 0 }}
         animate={{ opacity: 1, height: 'auto' }}
         exit={{ opacity: 0, height: 0 }}
-        transition={{ duration: 0.2 }}
+        transition={{ duration: 0.4 }}
         className="overflow-hidden"
         onDragStart={() => {
           top.set(startBox.current.top);
@@ -109,9 +109,9 @@ function TodoItem({ todo, onDelete, constraintsRef }: TodoItemProps) {
       {dragBox &&
         createPortal(
           <motion.div
-            className="pointer-events-none fixed z-50 rounded-md"
+            className="pointer-events-none fixed z-50 rounded-md shadow-2xl"
             style={{ top, left: dragBox.left, width: dragBox.width }}
-            animate={{ scale: 1.1, boxShadow: '0 15px 30px rgba(0,0,0,0.4)' }}
+            animate={{ scale: 1.07 }}
           >
             <TodoRow text={todo.text} onDelete={onDelete} />
           </motion.div>,

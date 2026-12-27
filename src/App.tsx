@@ -13,32 +13,29 @@ function App() {
   const [todos, setTodos] = usePersistedState<List[]>('todos', []);
   const [theme, setTheme] = usePersistedState<Theme>('theme', 'paper-white');
 
-  const handleInputChange = (e: ChangeEvent<HTMLInputElement>): void => {
+  const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
     setInputTask(e.target.value);
   };
 
-  const handleInputSubmit = (e: SubmitEvent<HTMLFormElement>): void => {
+  const handleInputSubmit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (inputTask.trim() !== '') {
-      const newTask: List = { id: crypto.randomUUID(), text: inputTask.trim() };
+    const text = inputTask.trim();
+    if (!text) return;
 
-      setTodos((prev) => [...prev, newTask]);
-      setInputTask('');
-    }
+    setTodos((prev) => [...prev, { id: crypto.randomUUID(), text }]);
+    setInputTask('');
   };
 
   const handleDeleteTodos = (id: string): void => {
-    const updatedTodos = todos.filter((todo) => todo.id != id);
-
-    setTodos(updatedTodos);
+    setTodos((prev) => prev.filter((todo) => todo.id !== id));
   };
 
   return (
     <div
       className={`${theme} h-screen flex flex-col items-center justify-center space-y-8 text-center `}
     >
-      <SimpleListMenu setTheme={setTheme} />
+      <SimpleListMenu theme={theme} setTheme={setTheme} />
 
       <h1 className="text-3xl text-black font-mono">
         Todo List Using React Ts
@@ -53,7 +50,7 @@ function App() {
 
         <motion.div
           layoutScroll
-          className="h-full overflow-y-auto scroll-smooth p-2 scrollbar-thin scrollbar-thumb-amber-100"
+          className="h-full overflow-y-auto scroll-smooth scrollbar-thin scrollbar-thumb-amber-100"
         >
           <TodoList
             todos={todos}

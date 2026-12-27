@@ -20,14 +20,14 @@ export function AddTodos({
         value={inputTask}
         placeholder="Add todo"
         onChange={handleInputChange}
-        className="bg-gray-50 outline-gray-700 rounded-lg w-full grow px-2 text-xs h-9"
+        className="bg-gray-50 outline-gray-700 rounded-lg w-full grow px-2 text-xs h-11"
       />
 
       <button
         type="submit"
-        className="text-white text-xs bg-green-800 px-3 py-2 rounded-lg grow-0 h-9"
+        className="text-white bg-green-800 px-3 py-2 rounded-lg grow-0"
       >
-        <Plus size={15} color="#ffffff" />
+        <Plus size={20} color="#ffffff" />
       </button>
     </form>
   );

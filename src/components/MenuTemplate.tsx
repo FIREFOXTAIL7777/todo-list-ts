@@ -22,34 +22,19 @@ const options = [
 ];
 
 type ThemeProp = {
+  theme: Theme;
   setTheme: (theme: Theme) => void;
 };
 
-export default function SimpleListMenu({ setTheme }: ThemeProp) {
-  const [rotated, setRotated] = React.useState(false);
+export default function SimpleListMenu({ theme, setTheme }: ThemeProp) {
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
-  const [selectedIndex, setSelectedIndex] = React.useState(1);
   const open = Boolean(anchorEl);
   const handleClickListItem = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
   };
 
-  const handleMenuItemClick = (
-    event: React.MouseEvent<HTMLElement>,
-    index: number,
-  ) => {
-    setSelectedIndex(index);
-    setAnchorEl(null);
-    setRotated(false);
-  };
-
   const handleClose = () => {
     setAnchorEl(null);
-    if (rotated === true) setRotated(false);
-  };
-
-  const handleRotate = () => {
-    if (rotated === false) setRotated(true);
   };
 
   return (
@@ -72,9 +57,8 @@ export default function SimpleListMenu({ setTheme }: ThemeProp) {
         >
           <Settings
             size={36}
-            onClick={handleRotate}
             color="black"
-            className={`self-end transition-transform duration-400 ease-in-out ${rotated ? 'rotate-90' : 'rotate-0'} `}
+            className={`self-end transition-transform duration-400 ease-in-out ${open ? 'rotate-90' : 'rotate-0'} `}
           />
         </ListItemButton>
       </List>
@@ -90,13 +74,13 @@ export default function SimpleListMenu({ setTheme }: ThemeProp) {
           },
         }}
       >
-        {options.map((option, index) => (
+        {options.map((option) => (
           <MenuItem
-            key={option.name}
-            selected={index === selectedIndex}
-            onClick={(event) => {
-              handleMenuItemClick(event, index);
+            key={option.value}
+            selected={option.value === theme}
+            onClick={() => {
               setTheme(option.value as Theme);
+              handleClose();
             }}
           >
             {option.name}
