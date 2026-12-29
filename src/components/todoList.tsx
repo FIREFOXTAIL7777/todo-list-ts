@@ -46,16 +46,16 @@ function TodoRow({ text, onDelete, onDragStart }: TodoRowProps) {
         >
           <GripVertical size={25} />
         </div>
-        <p className="line-clamp-2 wrap-break-word">{text}</p>
-      </div>
+        <p className="line-clamp-2 wrap-break-word grow">{text}</p>
 
-      <button
-        type="button"
-        onClick={onDelete}
-        className="rounded-md bg-red-800 px-3 text-white"
-      >
-        <Trash size={18} />
-      </button>
+        <button
+          type="button"
+          onClick={onDelete}
+          className="rounded-md px-3 text-red"
+        >
+          <Trash size={20} color="#e84a4a" />
+        </button>
+      </div>
     </div>
   );
 }
